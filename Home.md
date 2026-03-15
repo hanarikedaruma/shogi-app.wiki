@@ -1,94 +1,146 @@
-# Web Shogi - Project Overview
+# Web将棋 - プロジェクト概要
 
-Web Shogi is a shogi app that runs in the browser. It supports offline matches (local 2-player) and online matches (using Firebase Realtime Database).
+Web将棋は、ブラウザで動作する将棋アプリです。オフライン対戦（ローカル2人対戦）とオンライン対戦（Firebase Realtime Database使用）に対応しています。
 
-## Links
+## リンク
 
-- **Repository**: https://github.com/hanarikedaruma/shogi-app
+- **リポジトリ**: https://github.com/hanarikedaruma/shogi-app
 
-## Project Structure
+---
+
+## プロジェクト構成
 
 ```
 shogi/
-|-- public/              # Firebase Hosting public directory
-|   |-- index.html       # Main HTML
-|   |-- script.js        # Game logic (Shogi engine)
-|   |-- style.css        # Stylesheet
-|   |-- online.js        # Online match module (Firebase)
-|   |-- 404.html         # 404 error page
-|-- __mocks__/
-|   |-- firebase-mock.js # Firebase mock for testing
-|-- shogi.test.cjs       # Game logic tests
-|-- shogi.extended.test.cjs  # Extended tests (checkmate, special rules)
-|-- online.test.js       # Online feature tests
-|-- firebase.json        # Firebase config
-|-- package.json         # npm config
+├── public/                      # Firebase Hosting の公開ディレクトリ
+│   ├── index.html               # メインHTML
+│   ├── script.js                # ゲームロジック（将棋エンジン）
+│   ├── style.css                # スタイルシート
+│   ├── online.js                # オンライン対戦モジュール（Firebase）
+│   └── 404.html                 # 404エラーページ
+├── __mocks__/
+│   └── firebase-mock.js         # テスト用Firebaseモック
+├── shogi.test.cjs               # ゲームロジックテスト
+├── shogi.extended.test.cjs      # 拡張テスト（詰み・特殊ルール）
+├── online.test.js               # オンライン機能テスト
+├── firebase.json                # Firebase設定
+├── .firebaserc                  # Firebaseプロジェクト設定
+└── package.json                 # npm設定
 ```
 
-## Feature List
+---
 
-| Feature | Description |
+## 機能一覧
+
+| 機能 | 説明 |
 |------|------|
-| Offline Matches | Play with two people on the same device |
-| Online Matches | Real-time matches via Firebase |
-| Check Detection | Evaluate if the King is in check |
-| Checkmate Detection | Detect no legal moves and determine win/loss |
-| Piece Promotion | Select promotion in the promotion zone |
-| Piece Drops | Use captured pieces from your hand |
-| Nifu Prevention | Prohibit placing two Pawns on the same file |
+| オフライン対局 | 同じ端末で2人対戦 |
+| オンライン対局 | Firebase経由でリアルタイム対戦 |
+| 王手判定 | 王がチェック状態になるかを評価 |
+| 詰み判定 | 合法手がない状態を検出して勝敗判定 |
+| 駒の成り | 促進エリアで成りを選択可能 |
+| 強制成り | 動けなくなる位置への移動は自動成り |
+| 持ち駒打ち | 取った駒を任意の空きマスに打てる |
+| 二歩防止 | 同列への歩打ちを禁止 |
 
-### Shogi Rule Support
+### 将棋ルール対応
 
-- Movement of all piece types (King, Rook, Bishop, Gold, Silver, Knight, Lance, Pawn)
-- Movement of promoted pieces (Dragon, Horse, etc.)
-- Piece drop system
-- Check and illegal move prevention
-- Checkmate detection
-- Nifu prohibition
-- Drop prohibition areas (Pawn/Lance on 1st rank, Knight on 1st-2nd ranks)
+- 全駒種の移動（玉・飛・角・金・銀・桂・香・歩）
+- 成り駒の移動（竜・馬・全・圭・杏・と）
+- 持ち駒システム（打ち駒）
+- 王手・自殺手防止
+- 詰み検出
+- 二歩禁止
+- 打ち禁止エリア（歩・香の1段目、桂の1〜2段目）
 
-## How to Play Online
+---
 
-1. **Create a Room**: Click "Create Room" to generate a room ID.
-2. **Share Room ID**: Tell the room ID to your opponent.
-3. **Join**: The opponent enters the ID and clicks "Join".
-4. **Start Match**: When both are connected, the match starts (Sides automatically assigned).
+## オンライン対戦
 
-## Tests
+Firebase Realtime Databaseを使用したオンライン対戦機能です。
+
+### 遊び方
+
+1. **部屋を作る** — 「部屋を作る」ボタンをクリックすると部屋IDが生成されます
+2. **部屋IDを共有** — 相手に部屋IDを伝えます
+3. **参加する** — 相手がIDを入力して「参加する」ボタンをクリックします
+4. **対局開始** — 両者が接続されると対局が始まります（先手・後手は自動割り当て）
+
+### 技術仕様
+
+- Firebase Realtime Database によるゲーム状態のリアルタイム同期
+- トランザクション処理で同時接続時の競合を防止
+- 自動再接続（既存セッションを検出してロールを復元）
+- localStorage によるプレイヤーID管理
+
+---
+
+## テスト
 
 ```bash
 npm test
 ```
 
-| File | Content |
+| ファイル | 内容 |
 |---------|------|
-| `shogi.test.cjs` | Basic game logic (movement, promotion, drops, check, etc.)|
-| `shogi.extended.test.cjs` | Extended tests (checkmate, special rules, Nifu, etc.)|
-| `online.test.js` | Online features (room creation, joining, sync)|
+| `shogi.test.cjs` | 基本ゲームロジック（移動・成り・持ち駒・王手等）|
+| `shogi.extended.test.cjs` | 拡張テスト（詰み・特殊ルール・二歩禁止等）|
+| `online.test.js` | オンライン機能（部屋作成・参加・同期）|
 
-Total **38 tests** passed.
+合計 **38テスト** がパス済み（Jest + jsdom + Firebase モック）
 
-## Deployment
+---
+
+## デプロイ
 
 ```bash
-# Deploy to Firebase Hosting
+# Firebase Hostingへのデプロイ
 npm run deploy
 
-# Test & Deploy (All-in-one)
+# テスト&デプロイ（一括）
 npm run test-deploy
 ```
 
-## Development Environment
+---
 
-| Item | Content |
+## 開発環境
+
+| 項目 | 内容 |
 |------|------|
-| Language | HTML / CSS / JavaScript (ESModule) |
-| Test Framework | Jest 30.x + jest-environment-jsdom |
-| Hosting | Firebase Hosting |
-| Database | Firebase Realtime Database |
+| 言語 | HTML / CSS / JavaScript (ESModule) |
+| テストフレームワーク | Jest 30.x + jest-environment-jsdom |
+| ホスティング | Firebase Hosting |
+| データベース | Firebase Realtime Database |
+| 認証 | なし（anonymousプレイヤーID）|
 
-## Update History
+---
 
-| Version | Content |
+## ゲームルール概要
+
+将棋は9×9のマス目で行う2人ゲームです。
+
+### 初期配置
+
+- **後手（上側）** — 1段目に主要駒、2段目に飛・角、3段目に歩9枚
+- **先手（下側）** — 9段目に主要駒、8段目に角・飛、7段目に歩9枚
+
+### 基本ルール
+
+1. 先手（下側）が先攻
+2. 交互に1手ずつ指す
+3. 相手の玉を詰めたら勝ち
+4. 取った駒は「持ち駒」として自分の駒として使える（打ち駒）
+
+### UI操作
+
+- **盤上の駒をクリック** — 選択（有効な移動先がハイライト表示）
+- **移動先をクリック** — 駒を移動
+- **持ち駒をクリック** — 打つ駒を選択（打てる位置がハイライト表示）
+
+---
+
+## 更新履歴
+
+| バージョン | 内容 |
 |----------|------|
-| v1.0.0 | Initial release (Shogi engine, online matches, Firebase Hosting support, test suite) |
+| v1.0.0 | 初期リリース（将棋エンジン、オンライン対戦、Firebase Hosting対応、テストスイート整備）|
